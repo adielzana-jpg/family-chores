@@ -212,6 +212,14 @@ function Login(){
     if(mode==="up" && !r.data.session){ setErr("ההרשמה נקלטה — נסה להתחבר"); setMode("in"); }
   }
 
+  async function forgot(){
+    setErr(""); if(!email.trim()){ setErr("הזן קודם את האימייל שלך"); return; }
+    setBusy(true);
+    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + window.location.pathname });
+    setBusy(false);
+    setErr(error ? heb(error.message) : "שלחנו לך מייל לאיפוס סיסמה — פתח אותו ולחץ על הקישור");
+  }
+
   return (
     <div className="screen">
       <div className="logo">🏠⭐</div>
@@ -235,7 +243,7 @@ function Login(){
       <button className="link" onClick={()=>{ setMode(mode==="in"?"up":"in"); setErr(""); }}>
         {mode==="in"?"אין לך חשבון? הירשם":"כבר רשום? התחבר"}
       </button>
-      {mode==="in" && <p className="muted" style={{fontSize:13,marginTop:6}}>שכחת סיסמה? כתוב ל-adielzana@gmail.com</p>}
+      {mode==="in" && <button className="link" style={{fontSize:13}} onClick={forgot}>שכחתי סיסמה</button>}
       <p className="muted" style={{fontSize:13,marginTop:10,lineHeight:1.5}}>📱 טיפ: הוסף למסך הבית — באייפון: שיתוף ← "הוסף למסך הבית". באנדרואיד: ⋮ ← "הוסף למסך הבית".</p>
       <a className="link" href="#" onClick={e=>window.openPrivacy(e)} style={{marginTop:14,textDecoration:"underline"}}>מדיניות פרטיות</a>
     </div>
@@ -531,14 +539,36 @@ function FamilyTab({ fam,members,reload }){
   </>);
 }
 
+// ---------- New password ----------
+function NewPassword({ onDone }){
+  const [pw,setPw]=useState(""); const [busy,setBusy]=useState(false); const [err,setErr]=useState("");
+  async function save(){
+    setErr(""); if(pw.length<8){ setErr("הסיסמה צריכה לפחות 8 תווים"); return; }
+    setBusy(true); const { error } = await sb.auth.updateUser({ password: pw }); setBusy(false);
+    if(error){ setErr(error.message); return; }
+    onDone();
+  }
+  return (
+    <div className="screen">
+      <div className="logo">🔑</div>
+      <h1>סיסמה חדשה</h1>
+      <input className="field" type="password" autoComplete="new-password" placeholder="סיסמה חדשה (לפחות 8 תווים)"
+        value={pw} onChange={e=>setPw(e.target.value)} />
+      <div className="err">{err}</div>
+      <button className="btn green" onClick={save} disabled={busy}>{busy?"שומר…":"שמור והיכנס"}</button>
+    </div>
+  );
+}
+
 // ---------- Root ----------
 function Root(){
   const [session,setSession]=useState(undefined); // undefined=loading
   const [profile,setProfile]=useState(undefined); // undefined=loading, null=none
+  const [recovery,setRecovery]=useState(/type=recovery/.test(window.location.hash));
 
   useEffect(()=>{
     sb.auth.getSession().then(({data})=>setSession(data.session||null));
-    const { data:sub } = sb.auth.onAuthStateChange((_e,s)=>{ setSession(s||null); setProfile(undefined); });
+    const { data:sub } = sb.auth.onAuthStateChange((_e,s)=>{ if(_e==="PASSWORD_RECOVERY") setRecovery(true); setSession(s||null); setProfile(undefined); });
     return ()=>sub.subscription.unsubscribe();
   },[]);
 
@@ -553,6 +583,7 @@ function Root(){
 
   if(session===undefined) return <Spinner/>;
   if(!session) return <Login/>;
+  if(recovery) return <NewPassword onDone={()=>{ setRecovery(false); history.replaceState(null,"",window.location.pathname); }}/>;
   if(profile===undefined) return <Spinner/>;
   if(!profile) return <Onboarding onDone={loadProfile}/>;
   return <App me={profile} onSignOut={()=>sb.auth.signOut()}/>;
