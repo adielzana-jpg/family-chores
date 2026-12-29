@@ -165,7 +165,7 @@ const { useState, useEffect, useCallback } = React;
 const SB_URL = "https://cidiaznrtkbnodzbckxi.supabase.co";
 const SB_KEY = "sb_publishable_tq4wPFvp8AT4zPTuCuDLFQ_IyNg6PGX";
 const sb = supabase.createClient(SB_URL, SB_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" }
 });
 
 const AVATARS = "🦄.🦖.🐼.🦁.🐯.🐶.🐱.🐰.🦊.🐻.🐨.🐸.🐵.🐧.🦉.👩.👨.👧.👦.👶.🧒.👸.🤴.🦸.🤖.⚽.🏀.🎨.🎸.🚀.🌈.⭐.🍕.👑".split(".");
