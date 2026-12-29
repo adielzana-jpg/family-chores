@@ -245,7 +245,38 @@ function Login(){
       </button>
       {mode==="in" && <button className="link" style={{fontSize:13}} onClick={forgot}>שכחתי סיסמה</button>}
       <p className="muted" style={{fontSize:13,marginTop:10,lineHeight:1.5}}>📱 טיפ: הוסף למסך הבית — באייפון: שיתוף ← "הוסף למסך הבית". באנדרואיד: ⋮ ← "הוסף למסך הבית".</p>
+      <div style={{borderTop:"1px solid #e5e5ef",width:"100%",margin:"16px 0 8px"}}></div>
+      <button className="btn ghost" onClick={()=>window.__childJoin && window.__childJoin()}>🧒 אני ילד/ה — יש לי קוד מההורה</button>
       <a className="link" href="#" onClick={e=>window.openPrivacy(e)} style={{marginTop:14,textDecoration:"underline"}}>מדיניות פרטיות</a>
+    </div>
+  );
+}
+
+// ---------- Child join (no email) ----------
+function ChildJoin({ onBack }){
+  const [code,setCode]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  async function go(){
+    setErr(""); const c=code.replace(/\s/g,"").toUpperCase();
+    if(c.length!==6){ setErr("הקוד צריך 6 תווים"); return; }
+    setBusy(true);
+    try{ sessionStorage.setItem("pendingChildCode",c); }catch(e){}
+    window.__pendingChildCode=c;
+    const { error } = await sb.auth.signInAnonymously();
+    setBusy(false);
+    if(error){ setErr("משהו השתבש, נסה שוב בעוד רגע"); }
+  }
+  return (
+    <div className="screen">
+      <div className="logo">🧒</div>
+      <h1>כניסה לילדים</h1>
+      <p className="sub">הקלד/י את הקוד שההורה נתן לך</p>
+      <input className="field center" style={{fontSize:28,letterSpacing:6}} maxLength={6} autoCapitalize="characters"
+        placeholder="ABC123" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} onKeyDown={e=>{ if(e.key==="Enter") go(); }} />
+      <div className="err">{err}</div>
+      <button className="btn green" onClick={go} disabled={busy}>{busy?"נכנס…":"כניסה"}</button>
+      <button className="link" onClick={onBack}>חזרה</button>
     </div>
   );
 }
@@ -280,10 +311,9 @@ function Onboarding({ onDone }){
     <div className="screen">
       <div className="logo">👨‍👩‍👧‍👦</div>
       <h1>ברוכים הבאים!</h1>
-      <p className="sub">פותחים משפחה חדשה, או מצטרפים לקיימת?</p>
+      <p className="sub">פותחים משפחה חדשה — ואת הילדים מוסיפים אחר כך מההגדרות</p>
       <div className="seg" style={{flexDirection:"column"}}>
         <button className="btn" onClick={()=>setMode("create")}>פתיחת משפחה חדשה</button>
-        <button className="btn ghost" onClick={()=>setMode("join")}>הצטרפות עם קוד הזמנה</button>
       </div>
       <button className="link" onClick={()=>sb.auth.signOut()}>התנתקות</button>
     </div>
@@ -514,16 +544,39 @@ function LeaderboardTab({ members,pointsOf,fam,isParent,me,reload }){
 
 // ---------- Family / settings ----------
 function FamilyTab({ fam,members,reload }){
-  const [copied,setCopied]=useState(false);
-  function copyInvite(){ navigator.clipboard && navigator.clipboard.writeText(fam.invite_code); setCopied(true); setTimeout(()=>setCopied(false),1500); }
+  const [kidName,setKidName]=useState("");
+  const [kidAv,setKidAv]=useState("🧒");
+  const [code,setCode]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  async function addKid(){
+    setErr(""); if(!kidName.trim()){ setErr("הזן שם לילד/ה"); return; }
+    setBusy(true);
+    const { data, error } = await sb.rpc("create_child_code",{ p_display_name:kidName.trim(), p_avatar:kidAv });
+    setBusy(false);
+    if(error){ setErr(error.message); return; }
+    setCode(data);
+  }
 
   return (<>
     <h2>⚙️ המשפחה</h2>
-    <div className="card center">
-      <div className="muted">קוד הזמנה למשפחה</div>
-      <div className="invite">{fam?fam.invite_code:"—"}</div>
-      <button className="btn ghost sm" onClick={copyInvite}>{copied?"הועתק ✓":"העתק קוד"}</button>
-      <p className="muted" style={{marginTop:8}}>שלח את הקוד לבני המשפחה — הם נכנסים עם האימייל שלהם ובוחרים "הצטרפות עם קוד".</p>
+    <div className="card">
+      <div className="ttl" style={{marginBottom:8}}>➕ הוספת ילד/ה</div>
+      {!code ? (<>
+        <input className="field" placeholder="שם הילד/ה" value={kidName} onChange={e=>setKidName(e.target.value)} />
+        <div style={{display:"flex",flexWrap:"wrap",gap:6,margin:"8px 0"}}>
+          {AVATARS.slice(0,18).map(a=>(
+            <button key={a} onClick={()=>setKidAv(a)} style={{fontSize:24,padding:4,borderRadius:10,border:a===kidAv?"2px solid var(--violet)":"2px solid transparent",background:"none"}}>{a}</button>
+          ))}
+        </div>
+        <div className="err">{err}</div>
+        <button className="btn green" onClick={addKid} disabled={busy}>{busy?"יוצר…":"צור קוד כניסה"}</button>
+      </>) : (<div className="center">
+        <div className="muted">קוד הכניסה של {kidAv} {kidName}</div>
+        <div className="invite" style={{letterSpacing:6}}>{code}</div>
+        <p className="muted" style={{marginTop:8,lineHeight:1.5}}>במכשיר של הילד/ה: פותחים את האפליקציה ← "אני ילד/ה — יש לי קוד" ← מקלידים את הקוד. הקוד חד-פעמי ובתוקף ל-48 שעות. הילד/ה לא צריך/ה מייל.</p>
+        <button className="btn ghost sm" onClick={()=>{ setCode(""); setKidName(""); reload(); }}>סיום</button>
+      </div>)}
     </div>
     <div className="card">
       <div className="ttl" style={{marginBottom:8}}>בני המשפחה</div>
@@ -565,6 +618,9 @@ function Root(){
   const [session,setSession]=useState(undefined); // undefined=loading
   const [profile,setProfile]=useState(undefined); // undefined=loading, null=none
   const [recovery,setRecovery]=useState(/type=recovery/.test(window.location.hash));
+  const [childScreen,setChildScreen]=useState(false);
+  const [joinErr,setJoinErr]=useState("");
+  window.__childJoin=()=>setChildScreen(true);
 
   useEffect(()=>{
     sb.auth.getSession().then(({data})=>setSession(data.session||null));
@@ -575,14 +631,24 @@ function Root(){
   const loadProfile = useCallback(async ()=>{
     const { data:{ user } } = await sb.auth.getUser();
     if(!user){ setProfile(null); return; }
-    const { data } = await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    let { data } = await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    if(!data && user.is_anonymous){
+      let code=window.__pendingChildCode; try{ code=code||sessionStorage.getItem("pendingChildCode"); }catch(e){}
+      try{ sessionStorage.removeItem("pendingChildCode"); }catch(e){} window.__pendingChildCode=null;
+      const r = code ? await sb.rpc("redeem_child_code",{ p_code: code }) : { error:true };
+      if(r.error){ setJoinErr("הקוד לא תקין או שפג תוקפו — בקש/י מההורה קוד חדש"); await sb.auth.signOut(); return; }
+      ({ data } = await sb.from("profiles").select("*").eq("id",user.id).maybeSingle());
+    }
+    setChildScreen(false);
     setProfile(data||null);
   },[]);
 
   useEffect(()=>{ if(session) loadProfile(); else if(session===null) setProfile(null); },[session,loadProfile]);
 
   if(session===undefined) return <Spinner/>;
-  if(!session) return <Login/>;
+  if(!session) return childScreen
+    ? <><ChildJoin onBack={()=>{ setChildScreen(false); setJoinErr(""); }}/>{joinErr && <div className="err center" style={{position:"fixed",bottom:20,left:0,right:0}}>{joinErr}</div>}</>
+    : <Login/>;
   if(recovery) return <NewPassword onDone={()=>{ setRecovery(false); history.replaceState(null,"",window.location.pathname); }}/>;
   if(profile===undefined) return <Spinner/>;
   if(!profile) return <Onboarding onDone={loadProfile}/>;
