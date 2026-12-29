@@ -194,7 +194,7 @@ function Login(){
     setBusy(true);
     const { error } = await sb.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser:true, emailRedirectTo: window.location.origin }
+      options: { shouldCreateUser:true, emailRedirectTo: window.location.origin + window.location.pathname }
     });
     setBusy(false);
     if(error){ setErr(error.message); return; }
