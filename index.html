@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>מטלות המשפחה</title>
+<style>
+  :root{
+    --bg:#faf7ff; --card:#ffffff; --ink:#1b1630; --mut:#6b6686;
+    --violet:#7c3aed; --violet2:#a855f7; --green:#10b981; --red:#ef4444;
+    --amber:#f59e0b; --line:#ece7f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Rubik,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  #root{max-width:480px;margin:0 auto;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:0}
+  input{font-family:inherit;font-size:16px}
+  .screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .logo{font-size:52px}
+  h1{font-size:26px;margin:0}
+  .sub{color:var(--mut);margin:0}
+  .field{width:100%;max-width:340px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:right}
+  .btn{width:100%;max-width:340px;padding:14px;border-radius:999px;background:var(--violet);color:#fff;font-weight:700;font-size:17px}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:#f1ecfb;color:var(--violet)}
+  .btn.green{background:var(--green)}
+  .btn.sm{width:auto;padding:9px 16px;font-size:15px}
+  .err{color:var(--red);font-weight:600;min-height:22px}
+  .ok{color:var(--green);font-weight:600}
+  .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 4px rgba(60,40,100,.06);margin-bottom:12px}
+  .hdr{display:flex;align-items:center;gap:12px;background:var(--violet);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+  .hdr .nm{font-weight:800;font-size:18px}
+  .hdr .pt{font-size:13px;opacity:.9}
+  .av{width:42px;height:42px;border-radius:50%;background:#fff3;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  main{padding:16px 14px 90px}
+  h2{font-size:21px;margin:4px 0 12px}
+  .choreRow{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px;margin-bottom:10px}
+  .c0{background:#eef6ff}.c1{background:#fdeef6}.c2{background:#eefbf0}.c3{background:#f3eefe}.c4{background:#fff4e6}
+  .grow{flex:1;min-width:0}
+  .ttl{font-weight:700}
+  .pts{font-size:13px;color:var(--mut)}
+  .pill{padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+  .wait{background:#fde9b8;color:#8a5a00}
+  .tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;background:#fff;border-top:1px solid var(--line)}
+  .tab{flex:1;background:none;padding:9px 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:12px;position:relative}
+  .tab.on{color:var(--violet);font-weight:700}
+  .tab .ic{font-size:22px}
+  .badge{position:absolute;top:4px;left:50%;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 6px}
+  .addform{display:flex;flex-direction:column;gap:8px}
+  .addrow{display:flex;gap:8px;align-items:center}
+  .num{width:74px;padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center}
+  .prize{background:linear-gradient(135deg,#fcd34d,#fb923c);border-radius:22px;padding:18px;text-align:center;color:#7c2d12;margin-bottom:14px}
+  .prize .big{font-size:22px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.15);margin-top:4px}
+  .lbRow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px;margin-bottom:9px}
+  .rank{width:30px;text-align:center;font-size:22px;color:#9aa}
+  .bar{height:10px;background:#f0ecf8;border-radius:999px;margin-top:6px;overflow:hidden}
+  .barIn{height:10px;background:linear-gradient(90deg,var(--violet),var(--violet2));border-radius:999px}
+  .muted{color:var(--mut);font-size:14px}
+  .invite{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:3px;color:var(--violet)}
+  .center{text-align:center}
+  .link{background:none;color:var(--violet);text-decoration:underline;font-size:14px;padding:6px}
+  .seg{display:flex;gap:8px;width:100%;max-width:340px}
+  .seg .btn{flex:1}
+  .spin{width:30px;height:30px;border:3px solid #e6def7;border-top-color:var(--violet);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #pv{position:fixed;inset:0;background:#faf7ff;z-index:50;overflow-y:auto;display:none;line-height:1.65}
+  #pv .wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+  #pv h1{font-size:25px;margin:0 0 4px} #pv h2{font-size:19px;margin:24px 0 8px;color:#6d28d9}
+  #pv .meta,#pv .src{color:#6b6686;font-size:14px}
+  #pv .note{background:#fff4e6;border:1px solid #f6d6a8;border-radius:14px;padding:12px 14px;color:#7a4a00;margin:12px 0 18px}
+  #pv ul{padding-inline-start:22px}
+  .pv-close{background:#f1ecfb;color:#7c3aed;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="root"><div class="screen"><div class="spin"></div></div></div>
+
+<div id="pv"><div class="wrap">
+  <button class="pv-close" onclick="closePrivacy()">✕ סגור</button>
+  <h1>מדיניות פרטיות — מטלות המשפחה</h1>
+  <div class="meta">עודכן לאחרונה: 27.12.2026</div>
+
+  <h2>1. מי אנחנו</h2>
+  <p>אפליקציית <b>מטלות המשפחה</b> מופעלת על ידי <b>עדיאל זנה</b>, בעל השליטה במאגר המידע של האפליקציה, לפי חוק הגנת הפרטיות, התשמ"א-1981. ליצירת קשר: <b>adielzana@gmail.com</b>.</p>
+
+  <h2>2. הודעה לפי סעיף 11 לחוק</h2>
+  <ul>
+    <li><b>אין חובה חוקית</b> למסור לנו מידע. מסירת המידע נעשית מרצונך ובהסכמתך.</li>
+    <li><b>אם לא תמסור מידע:</b> בלי כתובת אימייל ושם תצוגה לא ניתן ליצור חשבון ולהשתמש באפליקציה.</li>
+    <li><b>מטרות:</b> כמפורט בסעיף 5. <b>מקבלי המידע:</b> כמפורט בסעיף 7. <b>זכויותיך:</b> כמפורט בסעיף 10.</li>
+  </ul>
+
+  <h2>3. הסכמה בהרשמה</h2>
+  <p>בעת ההרשמה תתבקש לסמן תיבה (שאינה מסומנת מראש) ובה אתה מאשר: שאתה בן 18 ומעלה; שאתה ההורה או האפוטרופוס של הילדים שתוסיף; שקראת את המדיניות ואתה מסכים לה. לא ניתן להשלים הרשמה בלי סימון התיבה.</p>
+
+  <h2>4. אילו נתונים אנו אוספים</h2>
+  <ul>
+    <li><b>פרטי חשבון:</b> כתובת אימייל (להתחברות) ושם תצוגה.</li>
+    <li><b>נתוני משפחה:</b> שם המשפחה, שמות בני המשפחה, תפקיד (הורה או ילד) ואווטאר (אימוג'י).</li>
+    <li><b>נתוני שימוש:</b> מטלות, דיווחי ביצוע, אישורים, נקודות ופרסים.</li>
+    <li><b>נתונים טכניים:</b> מזהה התחברות ונתונים בסיסיים הנדרשים לאבטחה ולתפעול.</li>
+  </ul>
+  <p>איננו אוספים מספרי תעודת זהות, פרטי תשלום, מיקום, תמונות או אנשי קשר.</p>
+
+  <h2>5. מטרות השימוש</h2>
+  <ul>
+    <li>התחברות וזיהוי באפליקציה;</li>
+    <li>ניהול המשפחה, המטלות, האישורים, הנקודות והדירוג;</li>
+    <li>אבטחת החשבון ומניעת שימוש לרעה;</li>
+    <li>מענה לפניות ושיפור השירות.</li>
+  </ul>
+  <p>איננו משתמשים בנתונים לפרסום או לפרופיילינג שיווקי, ואיננו מוכרים אותם.</p>
+
+  <h2>6. נתוני ילדים</h2>
+  <p>חשבון המשפחה נפתח ומנוהל על ידי הורה, והוא שמצרף את הילדים ונותן את ההסכמה בשמם (סעיף 3). מילדים אנו אוספים רק את המינימום הדרוש לפעילות: שם, אווטאר ופעילות המטלות. ההורה רשאי בכל עת לעיין, לתקן ולמחוק את נתוני ילדיו. אם יתברר שנאסף מידע על קטין בלי הסכמת הורה, נמחק אותו.</p>
+
+  <h2>7. מקבלי המידע והעברה לחו"ל</h2>
+  <p>איננו מוכרים, משכירים או משתפים את המידע עם צדדים שלישיים לצורכי שיווק. המידע מאוחסן ומעובד אצל ספק אחד בלבד:</p>
+  <ul><li><b>Supabase</b> — אחסון מסד הנתונים ושירותי ההתחברות.</li></ul>
+  <p>השרתים של Supabase נמצאים <b>באיחוד האירופי (אירלנד)</b>, ולכן המידע מועבר אל מחוץ לישראל, למדינה שדיני הגנת המידע בה מוכרים כמספקים הגנה נאותה. ההעברה נעשית בהתאם לתקנות הגנת הפרטיות (העברת מידע אל מאגרי מידע שמחוץ לגבולות המדינה), ו-Supabase מחויבת בהסכם עיבוד נתונים (DPA) לשמירה על המידע ולשימוש בו רק לפי הוראותינו.</p>
+  <p>נמסור מידע לרשות מוסמכת רק אם נידרש לכך על פי דין או צו שיפוטי.</p>
+
+  <h2>8. עוגיות ואחסון מקומי</h2>
+  <p>האפליקציה <b>אינה משתמשת בעוגיות מעקב, פרסום או אנליטיקה</b>. היא שומרת בדפדפן (localStorage) רק את פרטי ההתחברות שלך, כדי שלא תצטרך להתחבר מחדש בכל כניסה. זהו אחסון הכרחי לתפעול. יציאה מהחשבון או מחיקת נתוני הדפדפן מוחקות אותו.</p>
+
+  <h2>9. אבטחת מידע</h2>
+  <ul>
+    <li>הרשאות גישה ברמת השורה (Row Level Security): כל משתמש ניגש רק לנתוני המשפחה שלו.</li>
+    <li>פעולות רגישות, כמו אישור נקודות או עריכת מטלות, מוגבלות להורה ונאכפות בשרת.</li>
+    <li>התקשורת מוצפנת (HTTPS).</li>
+    <li>האפליקציה אינה שומרת סיסמאות. ככל שישמרו בעתיד, הן יישמרו כגיבוב חד-כיווני (Hashing) ולא בטקסט קריא.</li>
+    <li>הגישה למסד הנתונים מוגבלת לבעל השליטה במאגר בלבד.</li>
+  </ul>
+  <p>אנו פועלים בהתאם לתקנות הגנת הפרטיות (אבטחת מידע), התשע"ז-2017. עם זאת, אף מערכת אינה חסינה לחלוטין.</p>
+
+  <h2>10. זכויותיך</h2>
+  <ul>
+    <li><b>עיון (סעיף 13 לחוק):</b> לעיין במידע עליך ועל ילדיך הקטינים.</li>
+    <li><b>תיקון ומחיקה (סעיף 14 לחוק):</b> לבקש לתקן או למחוק מידע שאינו נכון, שלם, ברור או מעודכן.</li>
+    <li><b>מחיקת חשבון מלאה:</b> לבקש בכל עת את מחיקת החשבון וכל נתוני המשפחה.</li>
+  </ul>
+  <p><b>איך מגישים בקשה:</b> שולחים אימייל ל-adielzana@gmail.com מכתובת האימייל הרשומה בחשבון. כך אנו מאמתים שהפנייה היא מבעל החשבון או מההורה. נשיב <b>תוך 30 יום</b> מקבלת הבקשה, בכפוף להארכה המותרת בדין.</p>
+  <p>אם נסרב לבקשה, נודיע לך על כך ועל הנימוקים, ותוכל לפנות לבית המשפט לפי סעיף 15 לחוק.</p>
+
+  <h2>11. שמירת מידע ומחיקה</h2>
+  <p>אנו שומרים את המידע כל עוד החשבון פעיל. לאחר בקשת מחיקה, המידע יימחק מהמערכת הפעילה <b>באופן מיידי</b>, ומהגיבויים <b>תוך 30 יום</b>, עם סיום מחזור הגיבוי.</p>
+
+  <h2>12. דיוור</h2>
+  <p>איננו שולחים דיוור שיווקי או פרסומי. נשלחים רק מיילים הנדרשים לשירות, כגון קישור כניסה והודעות על שינויים מהותיים במדיניות זו. אם נרצה בעתיד לשלוח דיוור שיווקי, נבקש לכך את הסכמתך המפורשת מראש, ותוכל להסיר את עצמך בכל עת.</p>
+
+  <h2>13. שינויים במדיניות</h2>
+  <p>על שינוי מהותי נודיע מראש בהודעה באפליקציה ובאימייל לבעלי החשבון, ונבקש את הסכמתך לנוסח החדש. שינויים שאינם מהותיים יפורסמו כאן, והתאריך שלמעלה יעודכן.</p>
+</div></div>
+<script>function openPrivacy(e){if(e)e.preventDefault();document.getElementById("pv").style.display="block";}function closePrivacy(){document.getElementById("pv").style.display="none";}</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback } = React;
+
+const SB_URL = "https://cidiaznrtkbnodzbckxi.supabase.co";
+const SB_KEY = "sb_publishable_tq4wPFvp8AT4zPTuCuDLFQ_IyNg6PGX";
+const sb = supabase.createClient(SB_URL, SB_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+const AVATARS = "🦄.🦖.🐼.🦁.🐯.🐶.🐱.🐰.🦊.🐻.🐨.🐸.🐵.🐧.🦉.👩.👨.👧.👦.👶.🧒.👸.🤴.🦸.🤖.⚽.🏀.🎨.🎸.🚀.🌈.⭐.🍕.👑".split(".");
+
+function monthKey(d){
+  const f = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit"});
+  const p = f.formatToParts(d||new Date());
+  return p.find(x=>x.type==="year").value + "-" + p.find(x=>x.type==="month").value;
+}
+const MONTH_NAMES=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+function monthLabel(){ return MONTH_NAMES[new Date().getMonth()]; }
+
+function Spinner(){ return <div className="screen"><div className="spin"></div></div>; }
+
+// ---------- Login ----------
+function Login(){
+  const [email,setEmail]=useState("");
+  const [sent,setSent]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  const [agree,setAgree]=useState(false);
+
+  async function send(){
+    setErr(""); if(!email.trim()){ setErr("צריך להזין אימייל"); return; }
+    if(!agree){ setErr("יש לאשר את התנאים כדי להמשיך"); return; }
+    setBusy(true);
+    const { error } = await sb.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser:true, emailRedirectTo: window.location.origin }
+    });
+    setBusy(false);
+    if(error){ setErr(error.message); return; }
+    setSent(true);
+  }
+
+  return (
+    <div className="screen">
+      <div className="logo">🏠⭐</div>
+      <h1>מטלות המשפחה</h1>
+      {!sent ? (<>
+        <p className="sub">הזן את האימייל שלך ונשלח לך קישור כניסה</p>
+        <input className="field" type="email" inputMode="email" placeholder="אימייל"
+          value={email} onChange={e=>setEmail(e.target.value)} />
+        <label style={{display:"flex",gap:8,alignItems:"flex-start",textAlign:"right",fontSize:14,margin:"10px 0",lineHeight:1.5}}>
+          <input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4,width:18,height:18}} />
+          <span>אני בן/בת 18 ומעלה, ההורה או האפוטרופוס של הילדים שאוסיף, וקראתי ואני מסכים/ה ל<a href="#" onClick={e=>window.openPrivacy(e)} style={{color:"var(--violet)",textDecoration:"underline"}}>מדיניות הפרטיות</a></span>
+        </label>
+        <div className="err">{err}</div>
+        <button className="btn green" onClick={send} disabled={busy||!agree}>{busy?"שולח…":"שלח לי קישור כניסה"}</button>
+      </>) : (<>
+        <div className="logo">📧</div>
+        <p className="sub">שלחנו קישור כניסה אל<br/><b>{email}</b></p>
+        <p className="sub">פתח את המייל <b>במחשב הזה</b> ולחץ על הקישור — תחזור לכאן מחובר.</p>
+        <button className="link" onClick={()=>{ setSent(false); setErr(""); }}>החלף אימייל</button>
+      </>)}
+      <a className="link" href="#" onClick={e=>window.openPrivacy(e)} style={{marginTop:14,textDecoration:"underline"}}>מדיניות פרטיות</a>
+    </div>
+  );
+}
+
+// ---------- Onboarding ----------
+function Onboarding({ onDone }){
+  const [mode,setMode]=useState(null); // 'create' | 'join'
+  const [famName,setFamName]=useState("");
+  const [name,setName]=useState("");
+  const [invite,setInvite]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+
+  async function createFam(){
+    setErr(""); if(!famName.trim()||!name.trim()){setErr("מלא את שם המשפחה ואת שמך");return;}
+    setBusy(true);
+    const { error } = await sb.rpc("create_family",{ p_name:famName.trim(), p_display_name:name.trim() });
+    setBusy(false);
+    if(error){ setErr(error.message); return; }
+    onDone();
+  }
+  async function joinFam(){
+    setErr(""); if(!invite.trim()||!name.trim()){setErr("מלא קוד הזמנה ואת שמך");return;}
+    setBusy(true);
+    const { error } = await sb.rpc("join_family",{ p_invite_code:invite.trim(), p_display_name:name.trim() });
+    setBusy(false);
+    if(error){ setErr("קוד הזמנה לא תקין"); return; }
+    onDone();
+  }
+
+  if(!mode) return (
+    <div className="screen">
+      <div className="logo">👨‍👩‍👧‍👦</div>
+      <h1>ברוכים הבאים!</h1>
+      <p className="sub">פותחים משפחה חדשה, או מצטרפים לקיימת?</p>
+      <div className="seg" style={{flexDirection:"column"}}>
+        <button className="btn" onClick={()=>setMode("create")}>פתיחת משפחה חדשה</button>
+        <button className="btn ghost" onClick={()=>setMode("join")}>הצטרפות עם קוד הזמנה</button>
+      </div>
+      <button className="link" onClick={()=>sb.auth.signOut()}>התנתקות</button>
+    </div>
+  );
+
+  return (
+    <div className="screen">
+      <h1>{mode==="create"?"משפחה חדשה":"הצטרפות למשפחה"}</h1>
+      {mode==="create" && <input className="field" placeholder="שם המשפחה (למשל: משפחת זנא)" value={famName} onChange={e=>setFamName(e.target.value)} />}
+      {mode==="join" && <input className="field center" placeholder="קוד הזמנה" value={invite} onChange={e=>setInvite(e.target.value.toUpperCase())} />}
+      <input className="field" placeholder="השם שלך (איך יקראו לך באפליקציה)" value={name} onChange={e=>setName(e.target.value)} />
+      <div className="err">{err}</div>
+      {mode==="create"
+        ? <button className="btn green" onClick={createFam} disabled={busy}>{busy?"פותח…":"פתח משפחה (אני ההורה)"}</button>
+        : <button className="btn green" onClick={joinFam} disabled={busy}>{busy?"מצטרף…":"הצטרף"}</button>}
+      <button className="link" onClick={()=>{setMode(null);setErr("");}}>חזרה</button>
+    </div>
+  );
+}
+
+// ---------- Avatar ----------
+function Av({ txt, cls }){ return <div className={"av "+(cls||"")}>{txt||"🙂"}</div>; }
+
+// ---------- Main app ----------
+function App({ me, onSignOut }){
+  const [tab,setTab]=useState("chores");
+  const [fam,setFam]=useState(null);
+  const [members,setMembers]=useState([]);
+  const [chores,setChores]=useState([]);
+  const [ledger,setLedger]=useState([]);
+  const [claims,setClaims]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const isParent = me.role==="parent";
+
+  const load = useCallback(async ()=>{
+    const mk = monthKey();
+    const [f,mem,ch,led,cl] = await Promise.all([
+      sb.from("families").select("*").eq("id",me.family_id).maybeSingle(),
+      sb.from("profiles").select("*").eq("family_id",me.family_id),
+      sb.from("chores").select("*").eq("active",true).order("created_at"),
+      sb.from("ledger").select("*").eq("month_key",mk),
+      sb.from("claims").select("*"),
+    ]);
+    setFam(f.data||null);
+    setMembers(mem.data||[]);
+    setChores(ch.data||[]);
+    setLedger(led.data||[]);
+    setClaims(cl.data||[]);
+    setLoading(false);
+  },[me.family_id]);
+
+  useEffect(()=>{ load(); },[load]);
+
+  const pointsOf = (id)=> ledger.filter(l=>l.child_id===id).reduce((s,l)=>s+l.points,0);
+  const myPending = (choreId)=> claims.some(c=>c.chore_id===choreId && c.child_id===me.id);
+  const pendingCount = claims.length;
+
+  if(loading) return <Spinner/>;
+
+  return (
+    <div>
+      <header className="hdr">
+        <Av txt={me.avatar}/>
+        <div className="grow">
+          <div className="nm">היי, {me.display_name}!</div>
+          {!isParent && <div className="pt">⭐ {pointsOf(me.id)} נקודות החודש</div>}
+          {isParent && <div className="pt">הורה · {fam?fam.name:""}</div>}
+        </div>
+        <button className="btn ghost sm" onClick={onSignOut}>יציאה</button>
+      </header>
+
+      <main>
+        {tab==="chores" && <ChoresTab {...{chores,isParent,myPending,reload:load}}/>}
+        {tab==="approvals" && isParent && <ApprovalsTab {...{claims,members,chores,reload:load}}/>}
+        {tab==="leaderboard" && <LeaderboardTab {...{members,pointsOf,fam,isParent,me,reload:load}}/>}
+        {tab==="family" && isParent && <FamilyTab {...{fam,members,reload:load}}/>}
+      </main>
+
+      <nav className="tabs">
+        <Tab id="chores" cur={tab} set={setTab} ic="📋" label="מטלות"/>
+        {isParent && <Tab id="approvals" cur={tab} set={setTab} ic="✅" label="אישורים" badge={pendingCount}/>}
+        <Tab id="leaderboard" cur={tab} set={setTab} ic="🏆" label="דירוג"/>
+        {isParent && <Tab id="family" cur={tab} set={setTab} ic="⚙️" label="משפחה"/>}
+      </nav>
+    </div>
+  );
+}
+
+function Tab({ id,cur,set,ic,label,badge }){
+  return <button className={"tab "+(cur===id?"on":"")} onClick={()=>set(id)}>
+    <span className="ic">{ic}</span><span>{label}</span>
+    {badge>0 && <span className="badge">{badge}</span>}
+  </button>;
+}
+
+// ---------- Chores ----------
+function ChoresTab({ chores,isParent,myPending,reload }){
+  const [title,setTitle]=useState("");
+  const [pts,setPts]=useState(10);
+  const [busy,setBusy]=useState(false);
+
+  async function add(){
+    if(!title.trim())return;
+    setBusy(true);
+    const { data:{ user } } = await sb.auth.getUser();
+    const prof = await sb.from("profiles").select("family_id").eq("id",user.id).single();
+    await sb.from("chores").insert({ family_id:prof.data.family_id, title:title.trim(), points:Number(pts)||10 });
+    setTitle(""); setPts(10); setBusy(false); reload();
+  }
+  async function del(id){ await sb.from("chores").delete().eq("id",id); reload(); }
+  async function claim(ch){
+    const { data:{ user } } = await sb.auth.getUser();
+    const prof = await sb.from("profiles").select("family_id").eq("id",user.id).single();
+    await sb.from("claims").insert({ family_id:prof.data.family_id, chore_id:ch.id, child_id:user.id });
+    reload();
+  }
+
+  return (<>
+    <h2>📋 המטלות שלנו</h2>
+    {isParent && (
+      <div className="card addform">
+        <input className="field" placeholder="מטלה חדשה, למשל: לסדר את החדר" value={title} onChange={e=>setTitle(e.target.value)} />
+        <div className="addrow">
+          <span className="muted">נקודות:</span>
+          <input className="num" type="number" min="1" value={pts} onChange={e=>setPts(e.target.value)} />
+          <button className="btn green sm" style={{marginInlineStart:"auto"}} onClick={add} disabled={busy}>+ הוסף</button>
+        </div>
+      </div>
+    )}
+    {chores.length===0 && <p className="muted">עדיין אין מטלות.</p>}
+    {chores.map((ch,i)=>(
+      <div key={ch.id} className={"choreRow c"+(i%5)}>
+        <div className="grow">
+          <div className="ttl">{ch.title}</div>
+          <div className="pts">⭐ {ch.points} נקודות</div>
+        </div>
+        {isParent
+          ? <button className="pill" style={{background:"#fff",color:"var(--red)"}} onClick={()=>del(ch.id)}>🗑️ מחק</button>
+          : (myPending(ch.id)
+              ? <span className="pill wait">⏳ ממתין</span>
+              : <button className="btn green sm" onClick={()=>claim(ch)}>ביצעתי ✓</button>)}
+      </div>
+    ))}
+  </>);
+}
+
+// ---------- Approvals ----------
+function ApprovalsTab({ claims,members,chores,reload }){
+  const nameOf=(id)=>{ const m=members.find(x=>x.id===id); return m?m.display_name:"?"; };
+  const avOf=(id)=>{ const m=members.find(x=>x.id===id); return m?m.avatar:"🙂"; };
+  const ptsOf=(cid)=>{ const c=chores.find(x=>x.id===cid); return c?c.points:""; };
+
+  async function approve(id){ const { error }=await sb.rpc("approve_claim",{ p_claim_id:id }); if(error)alert(error.message); reload(); }
+  async function reject(id){ await sb.from("claims").delete().eq("id",id); reload(); }
+
+  return (<>
+    <h2>✅ ממתין לאישור</h2>
+    {claims.length===0 && <p className="muted center card">אין מטלות שמחכות לאישור 🎉</p>}
+    {claims.map(c=>(
+      <div key={c.id} className="card">
+        <div className="addrow" style={{marginBottom:10}}>
+          <Av txt={avOf(c.child_id)}/>
+          <div className="grow">
+            <div className="ttl" style={{color:"var(--violet)"}}>{nameOf(c.child_id)}</div>
+            <div>{c.choreTitle || (chores.find(x=>x.id===c.chore_id)||{}).title || "מטלה"}</div>
+            <div className="pts">⭐ {ptsOf(c.chore_id)} נקודות</div>
+          </div>
+        </div>
+        <div className="addrow">
+          <button className="btn green" onClick={()=>approve(c.id)}>✓ אשר</button>
+          <button className="btn ghost" style={{background:"#fde8e8",color:"var(--red)"}} onClick={()=>reject(c.id)}>✗ דחה</button>
+        </div>
+      </div>
+    ))}
+  </>);
+}
+
+// ---------- Leaderboard ----------
+function LeaderboardTab({ members,pointsOf,fam,isParent,me,reload }){
+  const kids = members.filter(m=>m.role==="child").map(m=>({...m,p:pointsOf(m.id)})).sort((a,b)=>b.p-a.p);
+  const max = Math.max(1,...kids.map(k=>k.p));
+  const medals=["🥇","🥈","🥉"];
+  const [editPrize,setEditPrize]=useState(false);
+  const [prizeTxt,setPrizeTxt]=useState("");
+  const mk = monthKey();
+  const [prize,setPrize]=useState("");
+
+  useEffect(()=>{(async()=>{
+    const { data }=await sb.from("prizes").select("text").eq("family_id",me.family_id).eq("month_key",mk).maybeSingle();
+    setPrize(data?data.text:""); setPrizeTxt(data?data.text:"");
+  })();},[me.family_id,mk]);
+
+  async function savePrize(){
+    await sb.from("prizes").upsert({ family_id:me.family_id, month_key:mk, text:prizeTxt.trim() });
+    setPrize(prizeTxt.trim()); setEditPrize(false);
+  }
+
+  return (<>
+    <div className="prize">
+      <div style={{fontSize:40}}>🎁</div>
+      <div style={{fontWeight:700}}>הפרס של {monthLabel()}</div>
+      {editPrize ? (<div style={{marginTop:8}}>
+        <input className="field" value={prizeTxt} onChange={e=>setPrizeTxt(e.target.value)} />
+        <button className="btn sm" style={{marginTop:8}} onClick={savePrize}>שמור</button>
+      </div>) : (<>
+        <div className="big">{prize||"עוד לא נקבע פרס"}</div>
+        {isParent && <button className="btn sm ghost" style={{marginTop:10}} onClick={()=>setEditPrize(true)}>✏️ ערוך פרס</button>}
+      </>)}
+    </div>
+
+    <h2>🏆 הדירוג של {monthLabel()}</h2>
+    {kids.length===0 && <p className="muted">אין עדיין ילדים במשפחה.</p>}
+    {kids.map((k,i)=>(
+      <div key={k.id} className="lbRow" style={k.id===me.id?{outline:"3px solid var(--violet2)"}:null}>
+        <div className="rank">{k.p>0?(medals[i]||i+1):"–"}</div>
+        <Av txt={k.avatar}/>
+        <div className="grow">
+          <div className="addrow" style={{justifyContent:"space-between"}}>
+            <b>{k.display_name}</b><span>⭐ {k.p}</span>
+          </div>
+          <div className="bar"><div className="barIn" style={{width:(k.p/max*100)+"%"}}></div></div>
+        </div>
+      </div>
+    ))}
+    <p className="muted center">הדירוג מתחיל מחדש בתחילת כל חודש</p>
+  </>);
+}
+
+// ---------- Family / settings ----------
+function FamilyTab({ fam,members,reload }){
+  const [copied,setCopied]=useState(false);
+  function copyInvite(){ navigator.clipboard && navigator.clipboard.writeText(fam.invite_code); setCopied(true); setTimeout(()=>setCopied(false),1500); }
+
+  return (<>
+    <h2>⚙️ המשפחה</h2>
+    <div className="card center">
+      <div className="muted">קוד הזמנה למשפחה</div>
+      <div className="invite">{fam?fam.invite_code:"—"}</div>
+      <button className="btn ghost sm" onClick={copyInvite}>{copied?"הועתק ✓":"העתק קוד"}</button>
+      <p className="muted" style={{marginTop:8}}>שלח את הקוד לבני המשפחה — הם נכנסים עם האימייל שלהם ובוחרים "הצטרפות עם קוד".</p>
+    </div>
+    <div className="card">
+      <div className="ttl" style={{marginBottom:8}}>בני המשפחה</div>
+      {members.map(m=>(
+        <div key={m.id} className="addrow" style={{padding:"6px 0"}}>
+          <Av txt={m.avatar}/>
+          <div className="grow"><b>{m.display_name}</b></div>
+          <span className="muted">{m.role==="parent"?"הורה":"ילד/ה"}</span>
+        </div>
+      ))}
+    </div>
+    <p className="muted center"><a href="#" onClick={e=>window.openPrivacy(e)} style={{color:"var(--violet)"}}>מדיניות פרטיות</a></p>
+  </>);
+}
+
+// ---------- Root ----------
+function Root(){
+  const [session,setSession]=useState(undefined); // undefined=loading
+  const [profile,setProfile]=useState(undefined); // undefined=loading, null=none
+
+  useEffect(()=>{
+    sb.auth.getSession().then(({data})=>setSession(data.session||null));
+    const { data:sub } = sb.auth.onAuthStateChange((_e,s)=>{ setSession(s||null); setProfile(undefined); });
+    return ()=>sub.subscription.unsubscribe();
+  },[]);
+
+  const loadProfile = useCallback(async ()=>{
+    const { data:{ user } } = await sb.auth.getUser();
+    if(!user){ setProfile(null); return; }
+    const { data } = await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    setProfile(data||null);
+  },[]);
+
+  useEffect(()=>{ if(session) loadProfile(); else if(session===null) setProfile(null); },[session,loadProfile]);
+
+  if(session===undefined) return <Spinner/>;
+  if(!session) return <Login/>;
+  if(profile===undefined) return <Spinner/>;
+  if(!profile) return <Onboarding onDone={loadProfile}/>;
+  return <App me={profile} onSignOut={()=>sb.auth.signOut()}/>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Root/>);
+</script>
+</body>
+</html>
