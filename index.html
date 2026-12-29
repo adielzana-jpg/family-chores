@@ -80,7 +80,7 @@
 <div id="pv"><div class="wrap">
   <button class="pv-close" onclick="closePrivacy()">✕ סגור</button>
   <h1>מדיניות פרטיות — מטלות המשפחה</h1>
-  <div class="meta">עודכן לאחרונה: 27.12.2026</div>
+  <div class="meta">עודכן לאחרונה: 29.12.2026</div>
 
   <h2>1. מי אנחנו</h2>
   <p>אפליקציית <b>מטלות המשפחה</b> מופעלת על ידי <b>עדיאל זנה</b>, בעל השליטה במאגר המידע של האפליקציה, לפי חוק הגנת הפרטיות, התשמ"א-1981. ליצירת קשר: <b>adielzana@gmail.com</b>.</p>
@@ -97,7 +97,7 @@
 
   <h2>4. אילו נתונים אנו אוספים</h2>
   <ul>
-    <li><b>פרטי חשבון:</b> כתובת אימייל (להתחברות) ושם תצוגה.</li>
+    <li><b>פרטי חשבון:</b> כתובת אימייל, סיסמה (שמורה כגיבוב בלבד) ושם תצוגה.</li>
     <li><b>נתוני משפחה:</b> שם המשפחה, שמות בני המשפחה, תפקיד (הורה או ילד) ואווטאר (אימוג'י).</li>
     <li><b>נתוני שימוש:</b> מטלות, דיווחי ביצוע, אישורים, נקודות ופרסים.</li>
     <li><b>נתונים טכניים:</b> מזהה התחברות ונתונים בסיסיים הנדרשים לאבטחה ולתפעול.</li>
@@ -130,7 +130,7 @@
     <li>הרשאות גישה ברמת השורה (Row Level Security): כל משתמש ניגש רק לנתוני המשפחה שלו.</li>
     <li>פעולות רגישות, כמו אישור נקודות או עריכת מטלות, מוגבלות להורה ונאכפות בשרת.</li>
     <li>התקשורת מוצפנת (HTTPS).</li>
-    <li>האפליקציה אינה שומרת סיסמאות. ככל שישמרו בעתיד, הן יישמרו כגיבוב חד-כיווני (Hashing) ולא בטקסט קריא.</li>
+    <li>סיסמאות אינן נשמרות בטקסט קריא: הן נשמרות אצל ספק ההתחברות כגיבוב חד-כיווני (Hashing), ואף אחד, כולל המפעיל, לא יכול לראות אותן.</li>
     <li>הגישה למסד הנתונים מוגבלת לבעל השליטה במאגר בלבד.</li>
   </ul>
   <p>אנו פועלים בהתאם לתקנות הגנת הפרטיות (אבטחת מידע), התשע"ז-2017. עם זאת, אף מערכת אינה חסינה לחלוטין.</p>
@@ -148,7 +148,7 @@
   <p>אנו שומרים את המידע כל עוד החשבון פעיל. לאחר בקשת מחיקה, המידע יימחק מהמערכת הפעילה <b>באופן מיידי</b>, ומהגיבויים <b>תוך 30 יום</b>, עם סיום מחזור הגיבוי.</p>
 
   <h2>12. דיוור</h2>
-  <p>איננו שולחים דיוור שיווקי או פרסומי. נשלחים רק מיילים הנדרשים לשירות, כגון קישור כניסה והודעות על שינויים מהותיים במדיניות זו. אם נרצה בעתיד לשלוח דיוור שיווקי, נבקש לכך את הסכמתך המפורשת מראש, ותוכל להסיר את עצמך בכל עת.</p>
+  <p>איננו שולחים דיוור שיווקי או פרסומי. נשלחים רק מיילים הנדרשים לשירות, כגון איפוס סיסמה והודעות על שינויים מהותיים במדיניות זו. אם נרצה בעתיד לשלוח דיוור שיווקי, נבקש לכך את הסכמתך המפורשת מראש, ותוכל להסיר את עצמך בכל עת.</p>
 
   <h2>13. שינויים במדיניות</h2>
   <p>על שינוי מהותי נודיע מראש בהודעה באפליקציה ובאימייל לבעלי החשבון, ונבקש את הסכמתך לנוסח החדש. שינויים שאינם מהותיים יפורסמו כאן, והתאריך שלמעלה יעודכן.</p>
@@ -182,45 +182,61 @@ function Spinner(){ return <div className="screen"><div className="spin"></div><
 
 // ---------- Login ----------
 function Login(){
+  const [mode,setMode]=useState("in"); // 'in' | 'up'
   const [email,setEmail]=useState("");
-  const [sent,setSent]=useState(false);
+  const [pw,setPw]=useState("");
   const [busy,setBusy]=useState(false);
   const [err,setErr]=useState("");
   const [agree,setAgree]=useState(false);
 
-  async function send(){
-    setErr(""); if(!email.trim()){ setErr("צריך להזין אימייל"); return; }
-    if(!agree){ setErr("יש לאשר את התנאים כדי להמשיך"); return; }
+  function heb(m){
+    if(/Invalid login/i.test(m)) return "אימייל או סיסמה שגויים";
+    if(/already registered/i.test(m)) return "האימייל כבר רשום — עבור ל'התחברות'";
+    if(/at least 6/i.test(m)) return "הסיסמה צריכה לפחות 6 תווים";
+    if(/rate limit/i.test(m)) return "יותר מדי ניסיונות, נסה שוב בעוד כמה דקות";
+    return m;
+  }
+  async function go(){
+    setErr("");
+    if(!email.trim()||!pw){ setErr("צריך אימייל וסיסמה"); return; }
+    if(mode==="up"){
+      if(pw.length<8){ setErr("הסיסמה צריכה לפחות 8 תווים"); return; }
+      if(!agree){ setErr("יש לאשר את התנאים כדי להירשם"); return; }
+    }
     setBusy(true);
-    const { error } = await sb.auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser:true, emailRedirectTo: window.location.origin + window.location.pathname }
-    });
+    const r = mode==="up"
+      ? await sb.auth.signUp({ email: email.trim(), password: pw })
+      : await sb.auth.signInWithPassword({ email: email.trim(), password: pw });
     setBusy(false);
-    if(error){ setErr(error.message); return; }
-    setSent(true);
+    if(r.error){ setErr(heb(r.error.message)); return; }
+    if(mode==="up" && !r.data.session){ setErr("ההרשמה נקלטה — נסה להתחבר"); setMode("in"); }
   }
 
   return (
     <div className="screen">
       <div className="logo">🏠⭐</div>
       <h1>מטלות המשפחה</h1>
-      {!sent ? (<>
-        <p className="sub">הזן את האימייל שלך ונשלח לך קישור כניסה</p>
-        <input className="field" type="email" inputMode="email" placeholder="אימייל"
-          value={email} onChange={e=>setEmail(e.target.value)} />
+      <p className="sub">{mode==="in"?"התחברות":"הרשמה חדשה"}</p>
+      <input className="field" type="email" inputMode="email" autoComplete="email" placeholder="אימייל"
+        value={email} onChange={e=>setEmail(e.target.value)} />
+      <input className="field" type="password" autoComplete={mode==="in"?"current-password":"new-password"}
+        placeholder={mode==="in"?"סיסמה":"סיסמה (לפחות 8 תווים)"}
+        value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter") go(); }} />
+      {mode==="up" && (
         <label style={{display:"flex",gap:8,alignItems:"flex-start",textAlign:"right",fontSize:14,margin:"10px 0",lineHeight:1.5}}>
           <input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4,width:18,height:18}} />
           <span>אני בן/בת 18 ומעלה, ההורה או האפוטרופוס של הילדים שאוסיף, וקראתי ואני מסכים/ה ל<a href="#" onClick={e=>window.openPrivacy(e)} style={{color:"var(--violet)",textDecoration:"underline"}}>מדיניות הפרטיות</a></span>
         </label>
-        <div className="err">{err}</div>
-        <button className="btn green" onClick={send} disabled={busy||!agree}>{busy?"שולח…":"שלח לי קישור כניסה"}</button>
-      </>) : (<>
-        <div className="logo">📧</div>
-        <p className="sub">שלחנו קישור כניסה אל<br/><b>{email}</b></p>
-        <p className="sub">פתח את המייל <b>במחשב הזה</b> ולחץ על הקישור — תחזור לכאן מחובר.</p>
-        <button className="link" onClick={()=>{ setSent(false); setErr(""); }}>החלף אימייל</button>
-      </>)}
+      )}
+      <div className="err">{err}</div>
+      <button className="btn green" onClick={go} disabled={busy||(mode==="up"&&!agree)}>
+        {busy?"רגע…":(mode==="in"?"התחבר":"הירשם")}
+      </button>
+      <button className="link" onClick={()=>{ setMode(mode==="in"?"up":"in"); setErr(""); }}>
+        {mode==="in"?"אין לך חשבון? הירשם":"כבר רשום? התחבר"}
+      </button>
+      {mode==="in" && <p className="muted" style={{fontSize:13,marginTop:6}}>שכחת סיסמה? כתוב ל-adielzana@gmail.com</p>}
+      <p className="muted" style={{fontSize:13,marginTop:10,lineHeight:1.5}}>📱 טיפ: הוסף למסך הבית — באייפון: שיתוף ← "הוסף למסך הבית". באנדרואיד: ⋮ ← "הוסף למסך הבית".</p>
       <a className="link" href="#" onClick={e=>window.openPrivacy(e)} style={{marginTop:14,textDecoration:"underline"}}>מדיניות פרטיות</a>
     </div>
   );
