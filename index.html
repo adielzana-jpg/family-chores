@@ -7,6 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#6D28D9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מטלות">
+<meta name="description" content="אפליקציה למשפחות: שגרות, תורנויות וכוכבים, כדי שהבית יתנהל לבד והילדים ירצו לעזור.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#6D28D9">
 <style>
   :root{
     --ink:#1B1630; --mut:#5F5A78; --vio:#6D28D9; --vio2:#7C3AED; --vioT:#F1ECFB;
@@ -82,6 +92,9 @@
   @keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
   .pop{animation:pop .35s ease-out}
   @media (prefers-reduced-motion: reduce){.pop,.spin{animation:none}.bar>i{transition:none}}
+  #tos{position:fixed;inset:0;background:#faf7ff;z-index:70;overflow-y:auto;display:none;line-height:1.65}
+  #tos .wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+  #tos h1{font-size:25px;margin:0 0 4px} #tos h2{font-size:19px;margin:24px 0 8px;color:#6d28d9} #tos .meta{color:#6b6686;font-size:14px} #tos ul{padding-inline-start:22px}
   #pv{position:fixed;inset:0;background:#faf7ff;z-index:70;overflow-y:auto;display:none;line-height:1.65}
   #pv .wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px}
   #pv h1{font-size:25px;margin:0 0 4px} #pv h2{font-size:19px;margin:24px 0 8px;color:#6d28d9}
@@ -169,6 +182,50 @@
   <h2>13. שינויים במדיניות</h2>
   <p>על שינוי מהותי נודיע מראש בהודעה באפליקציה ובאימייל לבעלי החשבון, ונבקש את הסכמתך לנוסח החדש. שינויים שאינם מהותיים יפורסמו כאן, והתאריך שלמעלה יעודכן.</p>
 </div></div>
+<div id="tos"><div class="wrap">
+  <button class="pv-close" onclick="closeTerms()">✕ סגור</button>
+  <h1>תנאי שימוש — מטלות המשפחה</h1>
+  <div class="meta">עודכן לאחרונה: 31.12.2026</div>
+
+  <h2>1. כללי</h2>
+  <p>אפליקציית <b>מטלות המשפחה</b> ("האפליקציה") מופעלת על ידי <b>עדיאל זנה</b> ("המפעיל"). השימוש באפליקציה כפוף לתנאים אלה ול<a href="#" onclick="closeTerms();openPrivacy(event)">מדיניות הפרטיות</a>. ההרשמה לאפליקציה מהווה הסכמה לתנאים. התנאים מנוסחים בלשון זכר מטעמי נוחות בלבד ומתייחסים לכל המגדרים.</p>
+
+  <h2>2. השירות</h2>
+  <p>האפליקציה עוזרת למשפחות לנהל מטלות בבית: שגרות, אישורים, כוכבים, פרסים ומטרות משותפות. השירות ניתן כרגע ללא תשלום, והמפעיל רשאי לשנות, להוסיף או להפסיק תכונות. על שינוי מהותי, ובפרט אם יידרש תשלום, נודיע מראש ולא נחייב בלי הסכמה מפורשת.</p>
+
+  <h2>3. מי רשאי להירשם</h2>
+  <ul>
+    <li>חשבון הורה פותח רק מי שמלאו לו 18, והוא ההורה או האפוטרופוס של הילדים שהוא מצרף.</li>
+    <li>ילדים מצטרפים רק באמצעות קוד שההורה יוצר, ובאחריותו ובפיקוחו.</li>
+    <li>ההורה אחראי לשמור על סיסמתו ועל קודי הכניסה של הילדים, ולא להעבירם לאחרים.</li>
+  </ul>
+
+  <h2>4. שימוש הוגן</h2>
+  <p>אסור להשתמש באפליקציה בניגוד לחוק, להעלות תוכן פוגעני, מעליב או לא הולם, לנסות לגשת לחשבונות או למשפחות של אחרים, לעקוף את מנגנוני האבטחה, או להפריע לפעילות השירות. המפעיל רשאי להשעות או לסגור חשבון שמפר את התנאים.</p>
+
+  <h2>5. כוכבים ופרסים</h2>
+  <p>הכוכבים באפליקציה הם כלי חינוכי בתוך המשפחה בלבד. אין להם ערך כספי, אי אפשר להמיר אותם לכסף, והם אינם ניתנים להעברה. את הפרסים קובעים ההורים ומעניקים אותם בעצמם. המפעיל אינו צד להתחייבות כלשהי בין ההורים לילדים.</p>
+
+  <h2>6. התוכן שלכם</h2>
+  <p>התוכן שאתם מזינים, כמו שמות, משימות ופרסים, שייך לכם. אתם מרשים למפעיל לשמור ולעבד אותו רק כדי להפעיל את השירות, כמפורט במדיניות הפרטיות. ההורה אחראי לתוכן שהוא ובני משפחתו מזינים.</p>
+
+  <h2>7. זמינות ואחריות</h2>
+  <p>השירות ניתן כמות שהוא (AS IS). המפעיל עושה מאמץ סביר כדי שיפעל כראוי ויהיה מאובטח, אך אינו מתחייב שיפעל ללא תקלות, הפסקות או אובדן מידע. ככל שהדין מתיר, המפעיל לא יישא באחריות לנזק עקיף או תוצאתי הנובע מהשימוש באפליקציה או מחוסר היכולת להשתמש בה.</p>
+
+  <h2>8. סיום השימוש</h2>
+  <p>אפשר להפסיק להשתמש באפליקציה בכל עת, ולבקש למחוק את החשבון ואת נתוני המשפחה, כמפורט במדיניות הפרטיות.</p>
+
+  <h2>9. שינויים בתנאים</h2>
+  <p>על שינוי מהותי בתנאים נודיע מראש באפליקציה ובאימייל. המשך השימוש אחרי שהשינוי נכנס לתוקף מהווה הסכמה לו.</p>
+
+  <h2>10. דין ושיפוט</h2>
+  <p>על התנאים חלים דיני מדינת ישראל. סמכות השיפוט הייחודית נתונה לבתי המשפט המוסמכים בישראל.</p>
+
+  <h2>11. יצירת קשר</h2>
+  <p>לכל שאלה: <b>adielzana@gmail.com</b>.</p>
+</div></div>
+<script>function openTerms(e){if(e)e.preventDefault();document.getElementById("tos").style.display="block";}function closeTerms(){document.getElementById("tos").style.display="none";}</script>
+
 <script>function openPrivacy(e){if(e)e.preventDefault();document.getElementById("pv").style.display="block";}function closePrivacy(){document.getElementById("pv").style.display="none";}</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -478,7 +535,7 @@ function Login(){
       {mode==="up" && (
         <label style={{display:"flex",gap:8,alignItems:"flex-start",textAlign:"right",fontSize:14,margin:"10px 0",lineHeight:1.5}}>
           <input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4,width:18,height:18}} />
-          <span>אני בן/בת 18 ומעלה, ההורה או האפוטרופוס של הילדים שאוסיף, וקראתי ואני מסכים/ה ל<a href="#" onClick={e=>window.openPrivacy(e)} style={{color:"var(--violet)",textDecoration:"underline"}}>מדיניות הפרטיות</a></span>
+          <span>אני בן/בת 18 ומעלה, ההורה או האפוטרופוס של הילדים שאוסיף, ואני מסכים/ה ל<a href="#" onClick={e=>window.openTerms(e)} style={{color:"var(--violet)",textDecoration:"underline"}}>תנאי השימוש</a> ול<a href="#" onClick={e=>window.openPrivacy(e)} style={{color:"var(--violet)",textDecoration:"underline"}}>מדיניות הפרטיות</a></span>
         </label>
       )}
       <div className="err">{err}</div>
@@ -492,7 +549,7 @@ function Login(){
       <p className="muted" style={{fontSize:13,marginTop:10,lineHeight:1.5}}>📱 טיפ: הוסף למסך הבית — באייפון: שיתוף ← "הוסף למסך הבית". באנדרואיד: ⋮ ← "הוסף למסך הבית".</p>
       <div style={{borderTop:"1px solid #e5e5ef",width:"100%",margin:"16px 0 8px"}}></div>
       <button className="btn ghost" onClick={()=>window.__childJoin && window.__childJoin()}>🧒 אני ילד/ה — יש לי קוד מההורה</button>
-      <a className="link" href="#" onClick={e=>window.openPrivacy(e)} style={{marginTop:14,textDecoration:"underline"}}>מדיניות פרטיות</a>
+      <div className="row" style={{justifyContent:"center",gap:4,marginTop:10}}><a className="link" href="#" onClick={e=>window.openTerms(e)}>תנאי שימוש</a><a className="link" href="#" onClick={e=>window.openPrivacy(e)}>מדיניות פרטיות</a></div>
     </div>
   );
 }
@@ -1065,7 +1122,7 @@ function PFamily({ me, d, m, reload, showToast }){
     </section>
 
     <div className="center" style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
-      <button className="link" onClick={e=>window.openPrivacy(e)}>מדיניות פרטיות</button>
+      <button className="link" onClick={e=>window.openTerms(e)}>תנאי שימוש</button><button className="link" onClick={e=>window.openPrivacy(e)}>מדיניות פרטיות</button>
       <button className="link" style={{color:"#5F5A78"}} onClick={()=>sb.auth.signOut()}>התנתקות</button>
     </div>
   </div>;
